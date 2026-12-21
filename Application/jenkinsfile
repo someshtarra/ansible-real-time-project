@@ -1,0 +1,95 @@
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Checkout Code') {
+            steps {
+                echo 'Checking out source code'
+                git branch: 'main', url: 'https://github.com/someshtarra/ansible-real-time-project.git'
+            }
+        }
+
+        stage('Build Jar') {
+            steps {
+                echo 'Running Maven build'
+                sh 'cd Application && mvn clean package'
+            }
+        }
+
+        stage('Sonar Scan') {
+            steps {
+                echo 'Running SonarQube scan'
+                withCredentials([string(credentialsId: 'sonarqube', variable: 'SONAR_TOKEN')]) {
+                    sh '''
+                        cd Application
+                        mvn sonar:sonar \
+                          -Dsonar.host.url=http://3.239.0.119:9000 \
+                          -Dsonar.token="${SONAR_TOKEN}"
+                    '''
+                }
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                script {
+                    echo 'Building Docker Image'
+                    sh 'cd Application && docker build -t someshtarra/k8s:${BUILD_NUMBER} -f Dockerfile .'
+                }
+            }
+        }
+
+        stage('Docker Image Scan') {
+            steps {
+                sh 'trivy image someshtarra/k8s:${BUILD_NUMBER}'
+            }
+        }
+
+        stage('Push Image to DockerHub') {
+            steps {
+                script {
+                    withCredentials([string(credentialsId: 'dockerhub', variable: 'dockerhub')]) {
+                        sh 'echo "${dockerhub}" | docker login -u someshtarra --password-stdin'
+                    }
+                    sh 'docker push someshtarra/k8s:${BUILD_NUMBER}'
+                }
+            }
+        }
+
+        stage('Update Kubernetes Deployment Manifest File') {
+            environment {
+                GIT_REPO_NAME = "ansible-real-time-project"
+                GIT_USER_NAME = "someshtarra"
+            }
+            steps {
+                withCredentials([string(credentialsId: 'github', variable: 'GITHUB_TOKEN')]) {
+                    sh '''
+                        git config user.email "somu@gmail.com"
+                        git config user.name "somu"
+
+                        sed -i "s|k8s:.*|k8s:${BUILD_NUMBER}|g" Ansible/k8s_deployment.yaml
+
+                        git add .
+                        git commit -m "Update deployment image tag to version ${BUILD_NUMBER}"
+                        git push https://${GITHUB_TOKEN}@github.com/${GIT_USER_NAME}/${GIT_REPO_NAME} HEAD:main
+                    '''
+                }
+            }
+        }
+
+        stage('K8s Deployment using Ansible') {
+            steps {
+                script {
+                    ansiblePlaybook(
+                        credentialsId: 'ssh',
+                        disableHostKeyChecking: true,
+                        installation: 'ansible',
+                        inventory: '/etc/ansible/inventory',
+                        playbook: 'Ansible/ansible_k8s_deploy_playbook.yml'
+                    )
+                }
+            }
+        }
+    }
+}

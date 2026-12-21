@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud-Native DevOps Showcase</title>
+    <style>
+        :root {
+            --bg: #070b14;
+            --surface: rgba(15, 23, 42, 0.78);
+            --surface-strong: rgba(20, 31, 56, 0.92);
+            --border: rgba(148, 163, 184, 0.16);
+            --border-hover: rgba(56, 189, 248, 0.45);
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --cyan: #38bdf8;
+            --indigo: #818cf8;
+            --emerald: #34d399;
+            --amber: #fbbf24;
+            --radius: 16px;
+            --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+            --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font);
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.5;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(ellipse 70% 45% at 15% -10%, rgba(56, 189, 248, 0.18), transparent 60%),
+                radial-gradient(ellipse 60% 40% at 85% 0%, rgba(129, 140, 248, 0.18), transparent 60%),
+                linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+            background-size: auto, auto, 48px 48px, 48px 48px;
+        }
+
+        .container {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 36px 24px 64px;
+        }
+
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            letter-spacing: -0.01em;
+        }
+
+        .brand-mark {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--cyan), var(--indigo));
+            display: grid;
+            place-items: center;
+            font-family: var(--mono);
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: #070b14;
+            box-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(52, 211, 153, 0.12);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            color: var(--emerald);
+            font-size: 0.82rem;
+            font-weight: 600;
+            font-family: var(--mono);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--emerald);
+            box-shadow: 0 0 10px var(--emerald);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.85); }
+        }
+
+        .hero {
+            text-align: center;
+            padding: 36px 20px 44px;
+            margin-bottom: 28px;
+            border-radius: 24px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(14px);
+            position: relative;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            font-family: var(--mono);
+            font-size: 0.78rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--cyan);
+            margin-bottom: 14px;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 4.6vw, 3.35rem);
+            line-height: 1.12;
+            letter-spacing: -0.03em;
+            margin-bottom: 16px;
+            background: linear-gradient(120deg, #ffffff 20%, #7dd3fc 55%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero p {
+            max-width: 660px;
+            margin: 0 auto 28px;
+            color: var(--muted);
+            font-size: 1.05rem;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: rgba(30, 41, 59, 0.75);
+            color: var(--text);
+            transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            border-color: var(--border-hover);
+            background: rgba(30, 41, 59, 1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0ea5e9, #6366f1);
+            border-color: transparent;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.08);
+        }
+
+        .section-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 36px 0 16px;
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            letter-spacing: -0.02em;
+        }
+
+        .meta-line {
+            font-family: var(--mono);
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-2px);
+        }
+
+        .card-label {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .card-value {
+            font-family: var(--mono);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text);
+            word-break: break-all;
+        }
+
+        .card-sub {
+            margin-top: 6px;
+            font-size: 0.82rem;
+            color: var(--muted);
+            font-family: var(--mono);
+        }
+
+        .progress {
+            margin-top: 12px;
+            height: 7px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.16);
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--cyan), var(--indigo));
+            transition: width 0.4s ease;
+        }
+
+        .pipeline {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+        }
+
+        .stage {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 12px;
+            text-align: center;
+        }
+
+        .stage-num {
+            font-family: var(--mono);
+            font-size: 0.72rem;
+            color: var(--cyan);
+            margin-bottom: 4px;
+        }
+
+        .stage-name {
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .chip {
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .chip.active,
+        .chip:hover {
+            color: var(--text);
+            border-color: var(--cyan);
+            background: rgba(56, 189, 248, 0.12);
+        }
+
+        .tech-card {
+            background: var(--surface-strong);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+        }
+
+        .tech-card.hidden {
+            display: none;
+        }
+
+        .tech-cat {
+            font-family: var(--mono);
+            font-size: 0.72rem;
+            color: var(--indigo);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .tech-name {
+            font-size: 1rem;
+            font-weight: 700;
+            margin: 4px 0 6px;
+        }
+
+        .tech-desc {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        footer {
+            margin-top: 48px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 0.84rem;
+            color: var(--muted);
+        }
+
+        footer a {
+            color: var(--cyan);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="brand">
+                <div class="brand-mark">K8s</div>
+                <span>Cloud-Native DevOps Showcase</span>
+            </div>
+            <div class="status-pill" id="statusPill">
+                <span class="status-dot"></span>
+                <span id="statusText">CONNECTING...</span>
+            </div>
+        </header>
+
+        <section class="hero">
+            <span class="eyebrow">Java 21 &bull; Spring Boot 3.4 &bull; Kubernetes Ready</span>
+            <h1>Modern Cloud-Native Deployment</h1>
+            <p>
+                Running inside a containerized Spring Boot 3 microservice with live JVM telemetry,
+                Prometheus observability, and automated CI/CD delivery to Amazon EKS.
+            </p>
+            <div class="actions">
+                <button class="btn btn-primary" id="refreshBtn" type="button">Refresh Live Stats</button>
+                <a class="btn" href="/api/info" target="_blank" rel="noreferrer">JSON API (/api/info)</a>
+                <a class="btn" href="/actuator/health" target="_blank" rel="noreferrer">Health Check</a>
+                <a class="btn" href="/actuator/prometheus" target="_blank" rel="noreferrer">Prometheus Metrics</a>
+            </div>
+        </section>
+
+        <div class="section-head">
+            <h2>Live Runtime Telemetry</h2>
+            <span class="meta-line" id="lastUpdated">Waiting for data...</span>
+        </div>
+        <section class="grid">
+            <div class="card">
+                <div class="card-label">Pod / Hostname</div>
+                <div class="card-value" id="hostname">--</div>
+                <div class="card-sub" id="ipAddress">IP: --</div>
+            </div>
+            <div class="card">
+                <div class="card-label">Runtime Stack</div>
+                <div class="card-value" id="javaVersion">--</div>
+                <div class="card-sub" id="springVersion">Spring Boot --</div>
+            </div>
+            <div class="card">
+                <div class="card-label">Compute &amp; Platform</div>
+                <div class="card-value" id="cpuCores">-- cores</div>
+                <div class="card-sub" id="osInfo">OS: --</div>
+            </div>
+            <div class="card">
+                <div class="card-label">JVM Heap Memory</div>
+                <div class="card-value" id="heapText">-- / -- MB</div>
+                <div class="progress">
+                    <div class="progress-bar" id="heapBar"></div>
+                </div>
+                <div class="card-sub" id="uptime">Uptime: --</div>
+            </div>
+        </section>
+
+        <div class="section-head">
+            <h2>CI/CD &amp; GitOps Pipeline</h2>
+            <span class="meta-line">Automated end-to-end delivery</span>
+        </div>
+        <section class="pipeline">
+            <div class="stage"><div class="stage-num">01</div><div class="stage-name">Git Checkout</div></div>
+            <div class="stage"><div class="stage-num">02</div><div class="stage-name">Maven Build</div></div>
+            <div class="stage"><div class="stage-num">03</div><div class="stage-name">SonarQube</div></div>
+            <div class="stage"><div class="stage-num">04</div><div class="stage-name">Docker Build</div></div>
+            <div class="stage"><div class="stage-num">05</div><div class="stage-name">Trivy Scan</div></div>
+            <div class="stage"><div class="stage-num">06</div><div class="stage-name">DockerHub</div></div>
+            <div class="stage"><div class="stage-num">07</div><div class="stage-name">EKS Deploy</div></div>
+        </section>
+
+        <div class="section-head">
+            <h2>Technology Stack</h2>
+            <div class="chips" role="tablist" aria-label="Filter technologies">
+                <button class="chip active" data-filter="all" type="button">All</button>
+                <button class="chip" data-filter="app" type="button">Application</button>
+                <button class="chip" data-filter="infra" type="button">Infra &amp; K8s</button>
+                <button class="chip" data-filter="cicd" type="button">CI/CD &amp; Sec</button>
+            </div>
+        </div>
+        <section class="grid" id="techGrid">
+            <div class="tech-card" data-cat="app">
+                <div class="tech-cat">Application</div>
+                <div class="tech-name">Java 21 LTS</div>
+                <div class="tech-desc">Records, improved GC performance, and modern container-aware JVM defaults.</div>
+            </div>
+            <div class="tech-card" data-cat="app">
+                <div class="tech-cat">Application</div>
+                <div class="tech-name">Spring Boot 3.4</div>
+                <div class="tech-desc">REST API, Actuator health probes, and built-in Micrometer Prometheus export.</div>
+            </div>
+            <div class="tech-card" data-cat="infra">
+                <div class="tech-cat">Infra &amp; K8s</div>
+                <div class="tech-name">Docker (Alpine JRE)</div>
+                <div class="tech-desc">Lightweight non-root Eclipse Temurin 21 JRE image exposing port 8080.</div>
+            </div>
+            <div class="tech-card" data-cat="infra">
+                <div class="tech-cat">Infra &amp; K8s</div>
+                <div class="tech-name">Kubernetes / AWS EKS</div>
+                <div class="tech-desc">Multi-replica Deployment fronted by a LoadBalancer Service.</div>
+            </div>
+            <div class="tech-card" data-cat="infra">
+                <div class="tech-cat">Infra &amp; K8s</div>
+                <div class="tech-name">Terraform &amp; Ansible</div>
+                <div class="tech-desc">Automated VPC, EC2, kubectl/eksctl setup, and cluster rollout playbooks.</div>
+            </div>
+            <div class="tech-card" data-cat="cicd">
+                <div class="tech-cat">CI/CD &amp; Sec</div>
+                <div class="tech-name">Jenkins, SonarQube &amp; Trivy</div>
+                <div class="tech-desc">Automated builds, static code quality analysis, and container image scanning.</div>
+            </div>
+        </section>
+
+        <footer>
+            <span>AWS DevOps &bull; Cloud-Native Microservice Showcase</span>
+            <span>Auto-refreshing every 5s &bull; <a href="/actuator/info" target="_blank" rel="noreferrer">/actuator/info</a></span>
+        </footer>
+    </div>
+
+    <script>
+        function formatUptime(totalSeconds) {
+            const h = Math.floor(totalSeconds / 3600);
+            const m = Math.floor((totalSeconds % 3600) / 60);
+            const s = totalSeconds % 60;
+            if (h > 0) return `${h}h ${m}m ${s}s`;
+            if (m > 0) return `${m}m ${s}s`;
+            return `${s}s`;
+        }
+
+        async function loadRuntimeInfo() {
+            const statusText = document.getElementById("statusText");
+            const statusPill = document.getElementById("statusPill");
+            try {
+                const res = await fetch("/api/info", { cache: "no-store" });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+
+                statusText.textContent = `SYSTEM ${data.status}`;
+                statusPill.style.borderColor = "rgba(52, 211, 153, 0.35)";
+                document.getElementById("hostname").textContent = data.hostname;
+                document.getElementById("ipAddress").textContent = `IP: ${data.ipAddress}`;
+                document.getElementById("javaVersion").textContent = `Java ${data.javaVersion}`;
+                document.getElementById("springVersion").textContent = `Spring Boot ${data.springBootVersion}`;
+                document.getElementById("cpuCores").textContent = `${data.cpuCores} core${data.cpuCores === 1 ? "" : "s"}`;
+                document.getElementById("osInfo").textContent = `${data.osName} (${data.osArch})`;
+
+                const used = data.heapUsedMb;
+                const max = Math.max(data.heapMaxMb, 1);
+                const pct = Math.min(100, Math.round((used / max) * 100));
+                document.getElementById("heapText").textContent = `${used} / ${max} MB`;
+                document.getElementById("heapBar").style.width = `${pct}%`;
+                document.getElementById("uptime").textContent = `Uptime: ${formatUptime(data.uptimeSeconds)}`;
+                document.getElementById("lastUpdated").textContent = `Updated: ${new Date(data.timestamp).toLocaleTimeString()}`;
+            } catch (err) {
+                statusText.textContent = "DISCONNECTED";
+                statusPill.style.borderColor = "rgba(251, 191, 36, 0.45)";
+                document.getElementById("lastUpdated").textContent = `Error: ${err.message}`;
+            }
+        }
+
+        document.getElementById("refreshBtn").addEventListener("click", loadRuntimeInfo);
+
+        document.querySelectorAll(".chip").forEach((chip) => {
+            chip.addEventListener("click", () => {
+                document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+                chip.classList.add("active");
+                const filter = chip.dataset.filter;
+                document.querySelectorAll(".tech-card").forEach((card) => {
+                    card.classList.toggle("hidden", filter !== "all" && card.dataset.cat !== filter);
+                });
+            });
+        });
+
+        loadRuntimeInfo();
+        setInterval(loadRuntimeInfo, 5000);
+    </script>
+</body>
+</html>
