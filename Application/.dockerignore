@@ -1,0 +1,4 @@
+*
+!target/
+target/*
+!target/mcapp-1.0.jar
