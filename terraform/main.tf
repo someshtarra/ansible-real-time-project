@@ -155,19 +155,22 @@ resource "aws_instance" "jenkins_server" {
     }
 
     provisioner "remote-exec" {
-      inline = [
-        "set -euxo pipefail",
-        "sudo curl -fsSL https://pkg.jenkins.io/redhat-stable/jenkins.repo -o /etc/yum.repos.d/jenkins.repo",
-        "sudo rpm --import https://pkg.jenkins.io/redhat-stable/jenkins.io-2023.key",
-        "printf '[trivy]\\nname=Trivy repository\\nbaseurl=https://get.trivy.dev/rpm/releases/$basearch/\\ngpgcheck=1\\nenabled=1\\ngpgkey=https://get.trivy.dev/rpm/public.key\\n' | sudo tee /etc/yum.repos.d/trivy.repo > /dev/null",
-        "sudo yum install -y java-21-amazon-corretto jenkins git maven ansible docker wget trivy",
-        "sudo systemctl enable --now docker",
-        "sudo usermod -aG docker ec2-user",
-        "sudo usermod -aG docker jenkins",
-        "sudo systemctl enable --now jenkins",
-        "sudo docker run -d --name sonarct --restart unless-stopped -p 9000:9000 sonarqube:community"
-      ]
-    }
+    inline = [
+      "sudo yum update -y",
+      "sudo yum install java-21-amazon-corretto -y",
+      "sudo wget -O /etc/yum.repos.d/jenkins.repo https://pkg.jenkins.io/redhat-stable/jenkins.repo",
+      "sudo rpm --import https://pkg.jenkins.io/redhat-stable/jenkins.io-2023.key",
+      "sudo yum install jenkins -y",
+      "sudo systemctl enable jenkins && sudo systemctl start jenkins",
+      "sudo yum install wget git maven ansible docker -y",
+      "sudo systemctl enable docker && sudo systemctl start docker",
+      "sudo usermod -aG docker ec2-user",
+      "sudo usermod -aG docker jenkins",
+      "sudo chmod 666 /var/run/docker.sock",
+      "sudo docker run -d --name sonarct -p 9000:9000 sonarqube",
+      "sudo rpm -ivh https://github.com/aquasecurity/trivy/releases/download/v0.18.3/trivy_0.18.3_Linux-64bit.rpm"
+    ]
+  }
 
     tags = {
       Name = "jenkins_server"
