@@ -30,6 +30,51 @@ pipeline {
             }
         }
 
+        stage('Sonar Quality Gate') {
+            steps {
+                echo 'Checking SonarQube Quality Gate status'
+                timeout(time: 5, unit: 'MINUTES') {
+                    withCredentials([string(credentialsId: 'sonarqube', variable: 'SONAR_TOKEN')]) {
+                        sh '''
+                            set -e
+                            REPORT_FILE="Application/target/sonar/report-task.txt"
+                            if [ ! -f "${REPORT_FILE}" ]; then
+                                echo "ERROR: ${REPORT_FILE} not found"
+                                exit 1
+                            fi
+
+                            TASK_URL=$(grep '^ceTaskUrl=' "${REPORT_FILE}" | cut -d'=' -f2-)
+                            SERVER_URL=$(grep '^serverUrl=' "${REPORT_FILE}" | cut -d'=' -f2-)
+
+                            echo "Polling SonarQube analysis task: ${TASK_URL}"
+                            while true; do
+                                RESP=$(curl -fsS -u "${SONAR_TOKEN}:" "${TASK_URL}")
+                                STATUS=$(echo "${RESP}" | python3 -c "import sys,json; print(json.load(sys.stdin)['task']['status'])")
+                                echo "Analysis task status: ${STATUS}"
+                                if [ "${STATUS}" = "SUCCESS" ]; then
+                                    ANALYSIS_ID=$(echo "${RESP}" | python3 -c "import sys,json; print(json.load(sys.stdin)['task']['analysisId'])")
+                                    break
+                                elif [ "${STATUS}" = "FAILED" ] || [ "${STATUS}" = "CANCELED" ]; then
+                                    echo "SonarQube analysis task ${STATUS}"
+                                    exit 1
+                                fi
+                                sleep 5
+                            done
+
+                            QG_RESP=$(curl -fsS -u "${SONAR_TOKEN}:" "${SERVER_URL}/api/qualitygates/project_status?analysisId=${ANALYSIS_ID}")
+                            QG_STATUS=$(echo "${QG_RESP}" | python3 -c "import sys,json; print(json.load(sys.stdin)['projectStatus']['status'])")
+                            echo "Quality Gate status: ${QG_STATUS}"
+
+                            if [ "${QG_STATUS}" != "OK" ]; then
+                                echo "Quality Gate failed with status: ${QG_STATUS}"
+                                exit 1
+                            fi
+                        '''
+                    }
+                }
+            }
+        }
+
         stage('Build Docker Image') {
             steps {
                 script {
@@ -41,7 +86,8 @@ pipeline {
 
         stage('Docker Image Scan') {
             steps {
-                sh 'trivy image someshtarra/k8s:${BUILD_NUMBER}'
+                // Reports HIGH/CRITICAL fixable CVEs; change --exit-code 0 to 1 to fail the build on findings
+                sh 'trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 someshtarra/k8s:${BUILD_NUMBER}'
             }
         }
 
