@@ -6,7 +6,8 @@ pipeline {
         stage('Checkout Code') {
             steps {
                 echo 'Checking out source code'
-                git branch: 'main', url: 'https://github.com/someshtarra/ansible-real-time-project.git'
+                git branch: 'main', 
+                url: 'https://github.com/someshtarra/ansible-real-time-project.git'
             }
         }
 
@@ -23,9 +24,7 @@ pipeline {
                 withCredentials([string(credentialsId: 'sonarqube', variable: 'SONAR_TOKEN')]) {
                     sh '''
                         cd Application
-                        mvn sonar:sonar \
-                          -Dsonar.host.url=http://3.239.0.119:9000 \
-                          -Dsonar.token="${SONAR_TOKEN}"
+                        mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.host.url=http://3.239.0.119:9000 -Dsonar.token="${SONAR_TOKEN}"
                     '''
                 }
             }
@@ -93,3 +92,6 @@ pipeline {
         }
     }
 }
+
+
+
