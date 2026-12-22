@@ -55,14 +55,15 @@ flowchart LR
         GH["GitHub (main)"] --> CHK["1. Checkout Code"]
         CHK --> MVN["2. Maven Build & Unit Tests"]
         MVN --> SQ["3. SonarQube Code Scan"]
-        SQ --> DKR["4. Docker Build (Alpine JRE 21)"]
-        DKR --> TRV["5. Trivy Image Scan"]
-        TRV --> DH["6. Push to Docker Hub"]
-        DH --> GITOPS["7. Update k8s_deployment.yaml & Push"]
+        SQ --> QG["4. Sonar Quality Gate"]
+        QG --> DKR["5. Docker Build (Alpine JRE 21)"]
+        DKR --> TRV["6. Trivy Image Scan"]
+        TRV --> DH["7. Push to Docker Hub"]
+        DH --> GITOPS["8. Update k8s_deployment.yaml & Push"]
     end
 
     subgraph CD["CD & Runtime (Ansible + EKS)"]
-        GITOPS --> ANS["8. Ansible Playbook"]
+        GITOPS --> ANS["9. Ansible Playbook"]
         ANS --> AEC2
         AEC2 --> EKS["Amazon EKS (2 Replicas)"]
         EKS --> SVC["AWS LoadBalancer Service (:80 -> :8080)"]
@@ -84,8 +85,30 @@ flowchart LR
   - Single-layer `COPY --chown=10001:10001` (avoids duplicating the JAR layer).
   - Minimal `.dockerignore` sending only `target/mcapp-1.0.jar` in the Docker build context.
   - Exec-form `ENTRYPOINT` for proper `SIGTERM` graceful shutdown.
-- **Automated DevSecOps Gates:** Integrates `WebMvcTest` unit testing, SonarQube Maven plugin (`5.9.0.7382`) authenticated via Jenkins Credentials (`-Dsonar.token`), and Trivy vulnerability scanning before pushing to Docker Hub.
+- **Automated DevSecOps Gates:** Integrates `WebMvcTest` unit testing, SonarQube Maven plugin (`5.9.0.7382`) authenticated via Jenkins Credentials (`-Dsonar.token`), a dedicated **SonarQube Quality Gate** stage (polling `report-task.txt` API without webhooks, 5-minute timeout), and Trivy vulnerability scanning (`--severity HIGH,CRITICAL --ignore-unfixed`) before pushing to Docker Hub.
 - **Idempotent Kubernetes Rollout (Ansible):** Copies the versioned manifest, validates `kubeconfig` availability before acting, and runs `kubectl apply` as `ec2-user` (`become: no`) with explicit `KUBECONFIG` targeting.
+
+---
+
+## Roles & Responsibilities
+
+*Delivered end-to-end as an AWS DevOps / DevSecOps Engineer (2–4 years experience level):*
+
+- **Infrastructure as Code (Terraform):** Designed and provisioned an isolated AWS VPC (`10.10.0.0/16`), public subnet, Internet Gateway, route table, security groups, SSH key pair, and EC2 nodes (`jenkins_server` on `t2.large` with 30 GB `gp3` storage and `uitil_server` on `t2.micro`).
+- **Automated Server Bootstrapping:** Authored `remote-exec` provisioners to install Java, Jenkins, Maven, Git, Ansible, Docker, SonarQube, and Trivy on the CI server, and checksum-verified `kubectl` plus `eksctl` on the jump/app server (with `/usr/bin` symlinks for `sudo`/Ansible compatibility).
+- **Application Modernization:** Upgraded a legacy Spring Boot `2.0.5` application to **Spring Boot `3.4.5`**, added a live REST telemetry endpoint (`/api/info`), a self-contained dashboard UI, `MockMvc` unit tests, and scoped Actuator + Prometheus endpoints (`/actuator/health`, `/actuator/info`, `/actuator/prometheus`).
+- **CI/CD & DevSecOps Orchestration (Jenkins):** Built a **9-stage Declarative Pipeline** covering Git checkout, Maven build & tests, SonarQube SAST scanning, automated **SonarQube Quality Gate** enforcement, Docker image build, Trivy CVE scanning, Docker Hub push, GitOps manifest tag updates, and Ansible EKS deployment.
+- **Container & Secret Hardening:** Replaced hardcoded tokens with Jenkins Credentials Binding (`-Dsonar.token`), removed deprecated `-Dsonar.login`, hardened the runtime image with `eclipse-temurin:21-jre-alpine`, numeric non-root UID/GID (`10001:10001`), single-layer `COPY --chown`, and a minimal `.dockerignore`, and added a root `.gitignore` protecting `.tfstate`, `.terraform/`, and build outputs.
+- **Kubernetes Delivery (Ansible & EKS):** Automated deployment of a 2-replica EKS `Deployment` fronted by an AWS `LoadBalancer` Service (`:80 -> :8080`), validating `kubeconfig` and running `kubectl apply` with `become: no` so AWS CLI authentication uses `ec2-user` credentials cleanly.
+- **Troubleshooting & RCA:** Diagnosed and resolved real-world provisioning, compiler, plugin, GitOps, and EKS authentication failures (documented below with Symptom → Root Cause → Resolution).
+- **Technical Documentation:** Created architecture diagrams, a diagnostic cheat sheet, RCA write-ups, and a production-hardening roadmap covering IAM Roles/IRSA, S3/DynamoDB remote state, CIDR lockdown, and Kubernetes probes/resource limits.
+
+<details>
+<summary><b>Click to expand: 2-Minute Architecture & Project Walkthrough</b></summary>
+
+> I built an end-to-end **AWS DevSecOps CI/CD pipeline** that deploys a containerized **Spring Boot 3.4.5** microservice to **Amazon EKS**. Terraform provisions the VPC (`10.10.0.0/16`), networking, security groups, Jenkins EC2 (`t2.large`, 30 GB `gp3`), and app/jump EC2 (`t2.micro` with `kubectl` and `eksctl`). On code updates, the 9-stage Jenkins pipeline compiles and unit-tests the app with Maven, runs SonarQube analysis, enforces a **Quality Gate** via the SonarQube CE task API, builds a non-root Alpine JRE 21 Docker image (UID `10001`), scans it with Trivy for fixable `HIGH`/`CRITICAL` CVEs, pushes the tagged image to Docker Hub, updates `Ansible/k8s_deployment.yaml`, and invokes Ansible to apply the manifest to a 2-replica EKS Deployment behind an AWS LoadBalancer Service. Along the way, I resolved real-world issues including Terraform SSH timeouts, an invalid security group protocol, Amazon Linux Java 21/17 Maven compiler mismatch, missing `sonar-maven-plugin` resolution, and an Ansible `become: yes` mismatch breaking `aws eks get-token`.
+
+</details>
 
 ---
 
@@ -114,7 +137,7 @@ flowchart LR
 ├── Application/
 │   ├── Dockerfile                        # Non-root Alpine JRE 21 image with COPY --chown
 │   ├── .dockerignore                     # Whitelists only target/mcapp-1.0.jar for fast builds
-│   ├── jenkinsfile                       # 8-stage Jenkins declarative CI/CD pipeline
+│   ├── jenkinsfile                       # 9-stage Jenkins declarative CI/CD pipeline + Quality Gate
 │   ├── pom.xml                           # Spring Boot 3.4.5, Actuator, Prometheus, Sonar plugin
 │   └── src/
 │       ├── main/java/example/smallest/   # Application entrypoint & WelcomeController (/api/info)
