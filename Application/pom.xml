@@ -19,7 +19,7 @@
     <description>Modern Spring Boot 3 and Java 21 cloud-native showcase application</description>
 
     <properties>
-        <java.version>21</java.version>
+        <java.version>17</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
