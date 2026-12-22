@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 230" width="100%" height="230" role="img" aria-label="Animated AWS DevSecOps CI/CD Pipeline">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070b14"/>
+      <stop offset="50%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#0b1120"/>
+    </linearGradient>
+    <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <style>
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #f1f5f9; }
+      .sub { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; fill: #94a3b8; }
+      .step { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 9.5px; font-weight: 700; fill: #38bdf8; }
+      .hdr { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 2px; fill: #38bdf8; }
+      .box { fill: rgba(15, 23, 42, 0.92); stroke: rgba(148, 163, 184, 0.28); stroke-width: 1.2; }
+      .dash { stroke-dasharray: 8 8; animation: flow 1.8s linear infinite; }
+      @keyframes flow {
+        from { stroke-dashoffset: 32; }
+        to { stroke-dashoffset: 0; }
+      }
+      .pulse { animation: pulse 2.2s ease-in-out infinite; }
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.35; }
+      }
+    </style>
+  </defs>
+
+  <rect width="1120" height="230" rx="16" fill="url(#bg)" stroke="#1e293b" stroke-width="1.5"/>
+
+  <!-- subtle grid -->
+  <g stroke="#1e293b" stroke-opacity="0.45" stroke-width="0.6">
+    <line x1="0" y1="55" x2="1120" y2="55"/>
+    <line x1="0" y1="115" x2="1120" y2="115"/>
+    <line x1="0" y1="175" x2="1120" y2="175"/>
+  </g>
+
+  <!-- header -->
+  <circle cx="34" cy="30" r="4.5" fill="#34d399" filter="url(#glow)" class="pulse"/>
+  <text x="48" y="34" class="hdr">LIVE CI/CD &amp; GITOPS DELIVERY FLOW</text>
+  <text x="1086" y="34" text-anchor="end" class="sub">TERRAFORM  •  JENKINS  •  ANSIBLE  •  AMAZON EKS</text>
+
+  <!-- connector track -->
+  <line x1="80" y1="118" x2="1040" y2="118" stroke="url(#lineGrad)" stroke-width="2.5" stroke-opacity="0.35"/>
+  <line x1="80" y1="118" x2="1040" y2="118" stroke="url(#lineGrad)" stroke-width="2.5" class="dash"/>
+
+  <!-- animated packets -->
+  <circle r="5" cy="118" fill="#38bdf8" filter="url(#glow)">
+    <animate attributeName="cx" values="70;1050" dur="4.2s" repeatCount="indefinite"/>
+  </circle>
+  <circle r="5" cy="118" fill="#34d399" filter="url(#glow)">
+    <animate attributeName="cx" values="70;1050" dur="4.2s" begin="2.1s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- 8 pipeline stage cards -->
+  <g transform="translate(24, 72)">
+    <rect width="114" height="92" rx="12" class="box"/>
+    <text x="57" y="24" text-anchor="middle" class="step">STAGE 01</text>
+    <text x="57" y="50" text-anchor="middle" class="title">GitHub</text>
+    <text x="57" y="69" text-anchor="middle" class="sub">Checkout main</text>
+  </g>
+  <g transform="translate(160, 72)">
+    <rect width="114" height="92" rx="12" class="box"/>
+    <text x="57" y="24" text-anchor="middle" class="step">STAGE 02</text>
+    <text x="57" y="50" text-anchor="middle" class="title">Maven</text>
+    <text x="57" y="69" text-anchor="middle" class="sub">Build &amp; Test</text>
+  </g>
+  <g transform="translate(296, 72)">
+    <rect width="114" height="92" rx="12" class="box"/>
+    <text x="57" y="24" text-anchor="middle" class="step">STAGE 03</text>
+    <text x="57" y="50" text-anchor="middle" class="title">SonarQube</text>
+    <text x="57" y="69" text-anchor="middle" class="sub">SAST Scan</text>
+  </g>
+  <g transform="translate(432, 72)">
+    <rect width="114" height="92" rx="12" class="box"/>
+    <text x="57" y="24" text-anchor="middle" class="step">STAGE 04</text>
+    <text x="57" y="50" text-anchor="middle" class="title">Docker</text>
+    <text x="57" y="69" text-anchor="middle" class="sub">Alpine JRE 21</text>
+  </g>
+  <g transform="translate(568, 72)">
+    <rect width="114" height="92" rx="12" class="box"/>
+    <text x="57" y="24" text-anchor="middle" class="step">STAGE 05</text>
+    <text x="57" y="50" text-anchor="middle" class="title">Trivy</text>
+    <text x="57" y="69" text-anchor="middle" class="sub">CVE Scan</text>
+  </g>
+  <g transform="translate(704, 72)">
+    <rect width="114" height="92" rx="12" class="box"/>
+    <text x="57" y="24" text-anchor="middle" class="step">STAGE 06</text>
+    <text x="57" y="50" text-anchor="middle" class="title">Docker Hub</text>
+    <text x="57" y="69" text-anchor="middle" class="sub">Push :BUILD</text>
+  </g>
+  <g transform="translate(840, 72)">
+    <rect width="114" height="92" rx="12" class="box"/>
+    <text x="57" y="24" text-anchor="middle" class="step">STAGE 07</text>
+    <text x="57" y="50" text-anchor="middle" class="title">GitOps</text>
+    <text x="57" y="69" text-anchor="middle" class="sub">Tag Manifest</text>
+  </g>
+  <g transform="translate(976, 72)">
+    <rect width="120" height="92" rx="12" fill="rgba(16, 185, 129, 0.1)" stroke="#34d399" stroke-width="1.4"/>
+    <text x="60" y="24" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#34d399">STAGE 08</text>
+    <text x="60" y="50" text-anchor="middle" class="title">Ansible + EKS</text>
+    <text x="60" y="69" text-anchor="middle" class="sub">2 Replicas UP</text>
+  </g>
+
+  <!-- bottom status bar -->
+  <text x="560" y="198" text-anchor="middle" class="sub">Non-Root Container (UID 10001)  |  Spring Boot 3.4.5  |  Actuator + Prometheus  |  AWS LoadBalancer (:80 → :8080)</text>
+</svg>

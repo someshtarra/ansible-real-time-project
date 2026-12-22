@@ -1,12 +1,31 @@
-# End-to-End AWS DevSecOps CI/CD Pipeline on Amazon EKS
+<p align="center">
+  <img src="docs/images/hero-banner.jpg" alt="AWS DevSecOps CI/CD Pipeline on Amazon EKS" width="100%" />
+</p>
 
-[![AWS](https://img.shields.io/badge/AWS-VPC%20%7C%20EC2%20%7C%20EKS-FF9900?logo=amazonwebservices&logoColor=white)](https://aws.amazon.com/)
-[![Terraform](https://img.shields.io/badge/Terraform-IaC-7B42BC?logo=terraform&logoColor=white)](https://www.terraform.io/)
-[![Jenkins](https://img.shields.io/badge/Jenkins-CI%2FCD-D24939?logo=jenkins&logoColor=white)](https://www.jenkins.io/)
-[![Ansible](https://img.shields.io/badge/Ansible-CD%20Automation-EE0000?logo=ansible&logoColor=white)](https://www.ansible.com/)
-[![Docker](https://img.shields.io/badge/Docker-Non--Root%20Alpine-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
-[![Kubernetes](https://img.shields.io/badge/Kubernetes-Amazon%20EKS-326CE5?logo=kubernetes&logoColor=white)](https://kubernetes.io/)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.4.5-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+<h1 align="center">End-to-End AWS DevSecOps CI/CD Pipeline on Amazon EKS</h1>
+
+<p align="center">
+  <a href="https://github.com/someshtarra/ansible-real-time-project">
+    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=20&duration=2800&pause=900&color=38BDF8&center=true&vCenter=true&width=760&lines=Terraform+IaC+%E2%86%92+AWS+VPC+%26+EC2+Automation;Jenkins+CI%2FCD+%2B+SonarQube+%2B+Trivy+DevSecOps;Hardened+Non-Root+Docker+%2B+Spring+Boot+3.4.5;Ansible+GitOps+Rollout+to+Amazon+EKS" alt="Dynamic Project Summary" />
+  </a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/github/last-commit/someshtarra/ansible-real-time-project?style=flat-square&color=38bdf8&label=last%20commit" alt="Last Commit" />
+  <img src="https://img.shields.io/github/repo-size/someshtarra/ansible-real-time-project?style=flat-square&color=818cf8&label=repo%20size" alt="Repo Size" />
+  <img src="https://img.shields.io/github/stars/someshtarra/ansible-real-time-project?style=flat-square&color=34d399" alt="GitHub Stars" />
+  <img src="https://img.shields.io/github/languages/top/someshtarra/ansible-real-time-project?style=flat-square&color=fbbf24" alt="Top Language" />
+</p>
+
+<p align="center">
+  <a href="https://aws.amazon.com/"><img src="https://img.shields.io/badge/AWS-VPC%20%7C%20EC2%20%7C%20EKS-FF9900?logo=amazonwebservices&logoColor=white" alt="AWS" /></a>
+  <a href="https://www.terraform.io/"><img src="https://img.shields.io/badge/Terraform-IaC-7B42BC?logo=terraform&logoColor=white" alt="Terraform" /></a>
+  <a href="https://www.jenkins.io/"><img src="https://img.shields.io/badge/Jenkins-CI%2FCD-D24939?logo=jenkins&logoColor=white" alt="Jenkins" /></a>
+  <a href="https://www.ansible.com/"><img src="https://img.shields.io/badge/Ansible-CD%20Automation-EE0000?logo=ansible&logoColor=white" alt="Ansible" /></a>
+  <a href="https://www.docker.com/"><img src="https://img.shields.io/badge/Docker-Non--Root%20Alpine-2496ED?logo=docker&logoColor=white" alt="Docker" /></a>
+  <a href="https://kubernetes.io/"><img src="https://img.shields.io/badge/Kubernetes-Amazon%20EKS-326CE5?logo=kubernetes&logoColor=white" alt="Kubernetes" /></a>
+  <a href="https://spring.io/projects/spring-boot"><img src="https://img.shields.io/badge/Spring%20Boot-3.4.5-6DB33F?logo=springboot&logoColor=white" alt="Spring Boot" /></a>
+</p>
 
 An end-to-end, production-style **AWS DevSecOps automation project** that provisions cloud infrastructure with **Terraform**, runs a multi-stage **Jenkins CI/CD pipeline** with **SonarQube** static analysis and **Trivy** container scanning, builds a hardened non-root **Docker** image for a **Spring Boot 3.4** microservice, and performs automated GitOps-style deployments to **Amazon EKS** via **Ansible**.
 
@@ -15,6 +34,14 @@ An end-to-end, production-style **AWS DevSecOps automation project** that provis
 ---
 
 ## Architecture & Pipeline Flow
+
+<p align="center">
+  <img src="docs/images/pipeline-animated.svg" alt="Animated AWS DevSecOps CI/CD Pipeline Flow" width="100%" />
+</p>
+
+<p align="center">
+  <img src="docs/images/devops-pipeline-3d.jpg" alt="Isometric 3D Cloud-Native DevSecOps Pipeline Visualization" width="100%" />
+</p>
 
 ```mermaid
 flowchart LR
