@@ -36,6 +36,10 @@ An end-to-end, production-style **AWS DevSecOps automation project** that provis
 ## Architecture & Pipeline Flow
 
 <p align="center">
+  <img src="docs/images/architecture-diagram.png" alt="AWS DevSecOps CI/CD Pipeline Architecture Diagram" width="100%" />
+</p>
+
+<p align="center">
   <img src="docs/images/pipeline-animated.svg" alt="Animated AWS DevSecOps CI/CD Pipeline Flow" width="100%" />
 </p>
 
